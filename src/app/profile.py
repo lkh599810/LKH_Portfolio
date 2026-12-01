@@ -50,7 +50,7 @@ EXPERIENCE = [
     },
     {
         "kind": "work",
-        "org": T("주식회사 앤서시스템", "Anser System"),
+        "org": T("주식회사 앤서시스템", "Anser System Co., Ltd."),
         "period": "2023.05 ~ 2023.09",
         "items": T(
             [
@@ -70,7 +70,7 @@ EXPERIENCE = [
     },
     {
         "kind": "work",
-        "org": T("넥셀시스템 주식회사 (외주)", "Nexell System (Contract Development)"),
+        "org": T("넥셀시스템 주식회사 (외주)", "Nexell System Co., Ltd. (Contract Development)"),
         "period": "2025.02 ~ 2025.06",
         "items": T(
             [

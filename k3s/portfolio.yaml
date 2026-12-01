@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: portfolio
-          image: ghcr.io/lkh599810/lkh-portfolio:ad1729d0b63e5039ad1cf8e396f6e7c2389b47aa
+          image: ghcr.io/lkh599810/lkh-portfolio:816d8ff4ed28276d38ffa2fd5e274ef6dd09181b
           imagePullPolicy: Always
           ports:
             - containerPort: 5001

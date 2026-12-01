@@ -70,7 +70,7 @@ EXPERIENCE = [
     },
     {
         "kind": "work",
-        "org": T("넥셀시스템 주식회사 (외주)", "Nexell System"),
+        "org": T("넥셀시스템 주식회사 (외주)", "Nexell System (Contract Development)"),
         "period": "2025.02 ~ 2025.06",
         "items": T(
             [

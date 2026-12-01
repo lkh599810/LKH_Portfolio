@@ -84,28 +84,6 @@ img.icon {
     object-fit: contain;
 }
 
-.icon-btn {
-    min-width: 0;
-    width: 38px;
-    padding: 0;
-    display: inline-grid;
-    place-items: center;
-}
-
-.icon-btn .icon {
-    width: 18px;
-    height: 18px;
-}
-
-.icon-sun,
-body.dark-mode .icon-moon {
-    display: none;
-}
-
-body.dark-mode .icon-sun {
-    display: block;
-}
-
 .control-btn:hover {
     background: rgba(255, 255, 255, 0.18);
 }
@@ -315,10 +293,10 @@ body.dark-mode .scroll-top {
     }
 
     .control-btn {
-        min-width: 0;
-        width: 36px;
+        min-width: 50px;
         height: 34px;
-        padding: 0;
+        padding: 0 10px;
+        font-size: 14px;
     }
 
     .menu-toggle {

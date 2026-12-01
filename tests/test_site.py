@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 
 from app import server  # noqa: E402
-from app.projects import CATEGORIES, CHILDREN, PROJECTS, PROJECTS_BY_SLUG, TAGS, TOP_PROJECTS  # noqa: E402
+from app.projects import CATEGORIES, CHILDREN, PROJECTS, PROJECTS_BY_SLUG, TAGS, TOP_PROJECTS, en_dates  # noqa: E402
 
 STATIC = ROOT / 'src' / 'app' / 'static'
 client = server.test_client()
@@ -95,6 +95,14 @@ def test_images_cannot_be_opened_directly():
     assert client.get(url, headers={'Sec-Fetch-Dest': 'document'}).status_code == 404
     assert client.get(url, headers={'Sec-Fetch-Dest': 'image'}).status_code == 200
     assert client.get(url).status_code == 200
+
+
+def test_english_periods():
+    assert en_dates('2021.10 ~ 2023.04') == 'Oct 2021 – Apr 2023'
+    assert en_dates('2026.05 ~') == 'May 2026 – Present'
+    assert en_dates('2022.05.23–2022.06.01 · Backend 1') == 'May 23, 2022 – Jun 1, 2022 · Backend 1'
+    html = client.get('/').get_data(as_text=True)
+    assert '>ENG</button>' in html and '>Dark</button>' in html
 
 
 def test_unknown_project():

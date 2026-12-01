@@ -35,8 +35,8 @@
         <a href="/#archiving">Archive</a>
     </nav>
     <div class="global-controls" aria-label="Display controls">
-        <button type="button" class="control-btn icon-btn lang-toggle" aria-label="English">{{ m.icon('globe') }}</button>
-        <button type="button" class="control-btn icon-btn theme-toggle" aria-label="Dark mode">{{ m.icon('theme') }}</button>
+        <button type="button" class="control-btn lang-toggle">ENG</button>
+        <button type="button" class="control-btn theme-toggle">Dark</button>
     </div>
     <button type="button" class="menu-toggle" aria-label="Menu" aria-controls="site-nav" aria-expanded="false">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
@@ -181,13 +181,13 @@
     (function () {
         function setLanguage(lang) {
             document.documentElement.lang = lang === 'en' ? 'en' : 'ko';
-            document.querySelector('.lang-toggle').setAttribute('aria-label', lang === 'en' ? '한국어' : 'English');
+            document.querySelector('.lang-toggle').textContent = lang === 'en' ? 'KOR' : 'ENG';
             try { localStorage.setItem('portfolioLang', lang); } catch (e) {}
         }
 
         function setTheme(theme) {
             document.body.classList.toggle('dark-mode', theme === 'dark');
-            document.querySelector('.theme-toggle').setAttribute('aria-label', theme === 'dark' ? 'Light mode' : 'Dark mode');
+            document.querySelector('.theme-toggle').textContent = theme === 'dark' ? 'Light' : 'Dark';
             try { localStorage.setItem('portfolioTheme', theme); } catch (e) {}
         }
 

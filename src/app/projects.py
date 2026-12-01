@@ -1,10 +1,26 @@
 # 프로젝트 데이터 단일 원본: 메인 Projects 탭/카드와 /projects/<slug> 상세 페이지가 모두 이 파일을 읽는다.
 # 텍스트는 T(ko, en)으로 한/영을 같이 적는다. 이미지 경로는 /static/images/ 기준 파일명.
 # 상세 섹션 블록 타입: p, ul, figures, table, steps, stats, note, sub(하위 프로젝트)
+import re
 
 
 def T(ko, en):
     return {"ko": ko, "en": en}
+
+
+_MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+
+
+def en_dates(s):
+    # 영어 기간 표기: 2022.03 ~ 2022.06 → Mar 2022 – Jun 2022, 2022.05.23 → May 23, 2022, 끝이 열린 기간 → Present
+    s = re.sub(r"(\d{4})\.(\d{2})\.(\d{2})", lambda m: f"{_MONTHS[int(m[2]) - 1]} {int(m[3])}, {m[1]}", s)
+    s = re.sub(r"(\d{4})\.(\d{2})", lambda m: f"{_MONTHS[int(m[2]) - 1]} {m[1]}", s)
+    s = re.sub(r"\s*[~–]\s*", " – ", s)
+    return re.sub(r" – $", " – Present", s)
+
+
+def period(v):
+    return T(v["ko"], en_dates(v["en"])) if isinstance(v, dict) else T(v, en_dates(v))
 
 
 CATEGORIES = [
@@ -14,10 +30,10 @@ CATEGORIES = [
 ]
 
 TAGS = {
-    "work": T("실무", "Work"),
-    "personal": T("개인", "Personal"),
-    "team": T("팀", "Team"),
-    "research": T("연구", "Research"),
+    "work": T("실무", "Professional Project"),
+    "personal": T("개인", "Personal Project"),
+    "team": T("팀", "Team Project"),
+    "research": T("연구", "Research Project"),
     "outsourced": T("외주", "Contract Development"),
 }
 
@@ -38,23 +54,23 @@ PROJECTS = [
         "title": "TOSEL Lab Platform",
         "summary": T(
             "TOSEL 지정교육기관과 원생을 위한 영어 학습 콘텐츠 플랫폼. 메인 사이트와 4개 학습 콘텐츠의 DB 설계·백엔드 API 개발.",
-            "English learning platform for TOSEL-designated academies. I designed the DB and built backend APIs for the main site and four learning contents.",
+            "An English learning platform for TOSEL-accredited academies and their students. Designed relational databases and developed backend APIs for the main website and four learning modules.",
         ),
         "intro": T(
             "20여 년간 영어능력 인증시험을 운영해 온 TOSEL의 신규 학습 콘텐츠 플랫폼. 2022년 8월 정식 출시한 상용 서비스로, 기획부터 개발·배포·운영까지 참여.",
-            "TOSEL's new learning content platform, built on 20 years of running an English proficiency test. It launched commercially in August 2022, and I worked on it from planning through development, deployment, and operations.",
+            "A new learning platform from TOSEL, which has operated an English proficiency test for over 20 years. It launched commercially in August 2022, and I worked on it from planning through development, deployment, and operations.",
         ),
         "stack": ["Python", "Flask", "MariaDB", "JWT", "jQuery", "Jinja2", "OpenCV", "pytesseract"],
         "cover": "TOSEL_LAB_Banner.png",
         "hero": "tosel_lab_platform_image.png",
-        "period": T("2022.03 ~ 2022.06 개발 · 2022.08 출시 후 운영", "Built 2022.03–2022.06 · operated after the 2022.08 launch"),
-        "role": T("백엔드 개발 · 기획 · DB 설계", "Backend development · planning · DB design"),
+        "period": T("2022.03 ~ 2022.06 개발 · 2022.08 출시 후 운영", "Developed 2022.03 ~ 2022.06 · Operated since the 2022.08 launch"),
+        "role": T("백엔드 개발 · 기획 · DB 설계", "Backend Development · Planning · Database Design"),
         "team": "Backend 2 · Frontend 1 · Designer 1",
         "org": T("(주) 에듀토셀", "Edutosel Co., Ltd."),
         "sections": [
             {
                 "id": "background",
-                "title": T("배경 · 요구사항", "Background & requirements"),
+                "title": T("배경 · 요구사항", "Background & Requirements"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -63,7 +79,7 @@ PROJECTS = [
                             "심사를 통과한 기관만 이용할 수 있어야 하고, 원장·강사·학생 등 <span class=\"highlight\">14종의 사용자 유형</span>별 권한이 달라야 했음.",
                         ],
                         [
-                            "Academies that pass a screening become <span class=\"highlight\">designated TOSEL Lab institutions</span>; their students receive diagnostic data, prescriptions, and learning content.",
+                            "Academies that pass a screening become <span class=\"highlight\">designated TOSEL Lab institutions</span>; their students receive diagnostic data, personalized learning recommendations, and access to learning modules.",
                             "The existing TOSEL test site was a monolith with every feature in one place, so new learning services could not simply be attached to it.",
                             "Only screened institutions could use the service, and permissions had to differ across <span class=\"highlight\">14 user types</span> such as directors, teachers, and students.",
                         ],
@@ -76,13 +92,13 @@ PROJECTS = [
                 "blocks": [
                     {"p": T(
                         "기존 시험 사이트 리뉴얼까지 고려해 <span class=\"highlight\">TOSEL Lab 메인 사이트 + 4개 디지털 콘텐츠</span>를 각각 독립 서비스로 두는 Microservices 구조로 설계. 사용자 인증은 별도 SSO 서비스가 맡고, 서비스 간 데이터는 S2S REST API로 주고받음.",
-                        "Planning ahead for the renewal of the old test site, I designed a microservices layout: <span class=\"highlight\">the TOSEL Lab main site plus four digital contents</span>, each as its own service. A separate SSO service handles authentication, and services exchange data through S2S REST APIs.",
+                        "Anticipating the modernization of the legacy test site, I designed a microservices architecture in which <span class=\"highlight\">the TOSEL Lab main website and four digital learning modules</span> run as independent services. A separate SSO service handles authentication, and services exchange data through S2S REST APIs.",
                     )},
                     {"steps": [
                         T("사용자 (기관 · 학생)", "User (institution · student)"),
                         T("TOSEL SSO · JWT 쿠키", "TOSEL SSO · JWT cookie"),
-                        T("메인 사이트 (권한별 화면)", "Main site (per-role views)"),
-                        T("콘텐츠 서비스 4종", "Four content services"),
+                        T("메인 사이트 (권한별 화면)", "Main website (role-based interfaces)"),
+                        T("콘텐츠 서비스 4종", "Four learning modules"),
                         T("S2S REST API · MariaDB", "S2S REST API · MariaDB"),
                     ]},
                     {"ul": T(
@@ -91,8 +107,8 @@ PROJECTS = [
                             "JWT 기반 토큰으로 사용자 접근 권한을 확인하고, 기관·사용자 유형별로 접근 가능한 기능을 분리.",
                         ],
                         [
-                            "The frontend and API servers ran on different subdomains, so I configured a <span class=\"highlight\">CORS allow policy</span> for cross-origin requests and wired up the APIs.",
-                            "JWT-based tokens check access rights, and available features are split by institution and user type.",
+                            "The frontend and API servers ran on different subdomains, so I configured a <span class=\"highlight\">CORS policy with explicitly allowed origins</span> for cross-origin requests and integrated the APIs.",
+                            "JWTs verify access rights, and available features are separated by institution and user type.",
                         ],
                     )},
                 ],
@@ -112,9 +128,9 @@ PROJECTS = [
                                     "14종 사용자 유형에 따른 DB 설계와 JWT 기반 권한 관리 API 개발.",
                                 ],
                                 [
-                                    "The official site where designated institutions and their students use learning content.",
-                                    "Project planning, user flow design, DB design, feature APIs and S2S REST APIs.",
-                                    "DB design for 14 user types and JWT-based permission management APIs.",
+                                    "The official website where designated institutions and their students access the learning modules.",
+                                    "Project planning, user flow design, database design, and development of feature APIs and S2S REST APIs.",
+                                    "Database design for 14 user types and JWT-based permission management APIs.",
                                 ],
                             )},
                             {"figures": [
@@ -123,9 +139,9 @@ PROJECTS = [
                                 fig("tosel_lab_detail_4.png", T("서비스 상세 화면", "Service detail")),
                                 fig("tosel_lab_detail5.png", T("원생 등록 (엑셀 일괄 업로드)", "Student registration (Excel bulk upload)")),
                                 fig("tosel_lab_detail_6.png", T("마이페이지 · 학습 현황", "My page · learning progress")),
-                                fig("tosel_lab_detail7.png", T("마이페이지 · 콘텐츠 바로가기", "My page · content shortcuts")),
+                                fig("tosel_lab_detail7.png", T("마이페이지 · 콘텐츠 바로가기", "My page · learning module shortcuts")),
                                 fig("tosel_lab_detail8.png", T("Voca 학습 결과 목록", "Voca results list")),
-                                fig("tosel_lab_detail2.png", T("메인 사이트와 콘텐츠 서비스 구조 스케치", "Sketch of the main site and content services")),
+                                fig("tosel_lab_detail2.png", T("메인 사이트와 콘텐츠 서비스 구조 스케치", "Sketch of the main website and learning modules")),
                             ]},
                         ],
                     }},
@@ -140,7 +156,7 @@ PROJECTS = [
                                 ],
                                 [
                                     "A monthly exam taken by students of designated institutions.",
-                                    "Planned the exam flow, designed a question DB for varied formats and resources, and built question layouts and the timer.",
+                                    "Planned the exam flow, designed a question database supporting varied formats and resources, and built question layouts and the timer.",
                                 ],
                             )},
                             {"figures": [
@@ -152,7 +168,7 @@ PROJECTS = [
                         ],
                     }},
                     {"sub": {
-                        "title": T("Monthly Test · 성적 처리", "Monthly Test · score processing"),
+                        "title": T("Monthly Test · 성적 처리", "Monthly Test · Score Processing"),
                         "meta": T("2022.05 ~ 2022.06 · Backend 2", "2022.05–2022.06 · Backend 2"),
                         "blocks": [
                             {"ul": T(
@@ -162,15 +178,15 @@ PROJECTS = [
                                     "<span class=\"highlight\">OCR로 OMR 데이터 로딩 → 오답 정정 → 엑셀 변환 → 자동화 스크립트로 성적 DB 적재</span> 흐름을 정립.",
                                 ],
                                 [
-                                    "Designed the score DB so school, region, and academy averages and each taker's chosen answers are easy to track.",
+                                    "Designed the score database so school, region, and academy averages and each taker's chosen answers are easy to track.",
                                     "Worked with vendors to produce OMR sheets that fit our program for offline takers.",
-                                    "Set up the flow <span class=\"highlight\">OMR data via OCR → error correction → Excel → automation script into the score DB</span>.",
+                                    "Established the workflow: <span class=\"highlight\">OMR data via OCR → error correction → Excel → automation script into the score database</span>.",
                                 ],
                             )},
                         ],
                     }},
                     {"sub": {
-                        "title": T("Monthly Test · 성적표", "Monthly Test · score report"),
+                        "title": T("Monthly Test · 성적표", "Monthly Test · Score Report"),
                         "meta": T("2022.05.23 ~ 2022.06.01 · Backend 1, Frontend 1", "2022.05.23–2022.06.01 · Backend 1, Frontend 1"),
                         "blocks": [
                             {"ul": T(
@@ -180,8 +196,8 @@ PROJECTS = [
                                     "짧은 일정 때문에 퍼블리싱·프론트엔드 일부도 맡아 chart.js로 시각화.",
                                 ],
                                 [
-                                    "Included region, school, and academy averages plus an AR/Lexile comparison for diagnosis and prescription.",
-                                    "Built the average-comparison and AR/Lexile algorithms, the individual/overall score DB, and data loading.",
+                                    "Included region, school, and academy averages plus an AR/Lexile comparison for diagnosis and personalized learning recommendations.",
+                                    "Built the average-comparison and AR/Lexile algorithms, the individual/overall score database, and data loading logic.",
                                     "The schedule was tight, so I also took part of the publishing/frontend work and charted results with chart.js.",
                                 ],
                             )},
@@ -233,9 +249,9 @@ PROJECTS = [
                                     "레벨·카테고리별 문항 DB와 학생 로그 DB 설계, 원장이 원생 학습 현황을 보는 S2S API 구축.",
                                 ],
                                 [
-                                    "A daily study content that builds self-directed study habits.",
-                                    "Weekly question sets, mid-session save, and wrong-answer review for both students and directors.",
-                                    "Designed question DBs by level and category plus a student log DB, and built the S2S API that shows directors their students' progress.",
+                                    "A daily practice module that builds self-directed study habits.",
+                                    "Weekly question sets, session progress saving, and incorrect answer review for both students and directors.",
+                                    "Designed question databases by level and category plus a student log database, and built the S2S API that shows directors their students' progress.",
                                 ],
                             )},
                             {"figures": [
@@ -260,9 +276,9 @@ PROJECTS = [
                                     "단어 길이에 따라 달라지는 레이아웃을 프론트엔드와 함께 설계.",
                                 ],
                                 [
-                                    "A vocabulary quiz content for students.",
-                                    "Designed the random question algorithm and the question/attempt DB.",
-                                    "Designed a personal wrong-answer note algorithm that uses both personal and overall accuracy.",
+                                    "A vocabulary learning module for students.",
+                                    "Designed the random question algorithm and the question/attempt database.",
+                                    "Designed a personalized incorrect answer review algorithm that uses both individual and overall accuracy.",
                                     "Worked with the frontend on layouts that adapt to word length.",
                                 ],
                             )},
@@ -280,7 +296,7 @@ PROJECTS = [
             },
             {
                 "id": "problems",
-                "title": T("문제 해결", "Problem solving"),
+                "title": T("문제 해결", "Technical Challenges & Solutions"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -289,16 +305,16 @@ PROJECTS = [
                             "<strong>사용자 유형별 권한</strong> — 14종 사용자 유형을 DB에서 구분하고 JWT 토큰으로 접근 범위를 검사하도록 권한 관리 API를 설계.",
                         ],
                         [
-                            "<strong>API calls across subdomains</strong> — the browser blocked requests because the frontend and API lived on different subdomains. Solved with a CORS policy listing allowed origins, aligned with cookie-based auth.",
-                            "<strong>Score processing split between online and offline</strong> — read offline OMR answers with OCR (OpenCV, pytesseract), corrected errors, converted to Excel, and loaded them into the DB with a script, cutting manual work.",
-                            "<strong>Permissions per user type</strong> — distinguished 14 user types in the DB and designed permission APIs that check access scope from JWT tokens.",
+                            "<strong>API calls across subdomains</strong> — the browser blocked requests because the frontend and API lived on different subdomains. Solved with a CORS policy listing explicitly allowed origins, aligned with cookie-based authentication.",
+                            "<strong>Score processing split between online and offline</strong> — read offline OMR answers with OCR (OpenCV, pytesseract), corrected errors, converted to Excel, and loaded them into the database with a script, cutting manual work.",
+                            "<strong>Permissions per user type</strong> — distinguished 14 user types in the database and designed permission APIs that check access scope from JWTs.",
                         ],
                     )},
                 ],
             },
             {
                 "id": "role",
-                "title": T("담당 역할", "My role"),
+                "title": T("담당 역할", "Role & Contributions"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -308,8 +324,8 @@ PROJECTS = [
                         ],
                         [
                             "Took part from initial planning through development, collaboration, and launch.",
-                            "DB design, feature APIs, and S2S REST APIs for the main site and the four contents.",
-                            "Score processing automation scripts and question selection / wrong-answer note algorithms.",
+                            "Database design, feature APIs, and S2S REST APIs for the main website and the four learning modules.",
+                            "Score processing automation scripts and question selection / incorrect answer review algorithms.",
                         ],
                     )},
                 ],
@@ -325,7 +341,7 @@ PROJECTS = [
                         ],
                         [
                             "Launched in August 2022 as a commercial service for designated institutions and students nationwide.",
-                            "Built one main site and four learning contents (Monthly Test, Placement Test, Daily Study, Voca Quiz) as independent services.",
+                            "Built one main website and four learning modules (Monthly Test, Placement Test, Daily Study, Voca Quiz) as independent services.",
                         ],
                     )},
                 ],
@@ -349,8 +365,8 @@ PROJECTS = [
         "stack": ["FastAPI", "Next.js", "TypeScript", "SQLAlchemy", "Alembic", "SQLite", "Tailwind CSS", "Docker"],
         "cover": "projects/kanglish-hero.webp",
         "hero": "projects/kanglish-hero.webp",
-        "period": T("2026.07 ~ 운영 중", "2026.07 – running"),
-        "role": T("기획 · 백엔드 · 프론트엔드 · 배포 (개인)", "Planning · backend · frontend · deployment (solo)"),
+        "period": T("2026.07 ~ 운영 중", "2026.07 ~ Present"),
+        "role": T("기획 · 백엔드 · 프론트엔드 · 배포 (개인)", "Planning · Backend · Frontend · Deployment (Solo)"),
         "team": T("개인 프로젝트", "Solo project"),
         "sections": [
             {
@@ -396,7 +412,7 @@ PROJECTS = [
             },
             {
                 "id": "architecture",
-                "title": T("시스템 설계", "System design"),
+                "title": T("시스템 설계", "System Design"),
                 "blocks": [
                     {"steps": [
                         T("Next.js PWA (TypeScript · Tailwind)", "Next.js PWA (TypeScript · Tailwind)"),
@@ -414,18 +430,18 @@ PROJECTS = [
                         [
                             "GitHub Actions builds backend and frontend images and pushes them to GHCR; Argo CD deploys them to the homelab k3s cluster.",
                             "The service worker registers only in production builds. Static screens use network-first with cache fallback, and <span class=\"highlight\">/api/ responses are never cached</span> so account data and review notes are not reused across users.",
-                            "Initial data was imported from Excel (1,455 TOEIC words); later <span class=\"highlight\">the DB became the source of truth</span> and the importer was limited to the first bootstrap.",
+                            "Initial data was imported from Excel (1,455 TOEIC words); later <span class=\"highlight\">the database became the source of truth</span> and the importer was limited to the first bootstrap.",
                         ],
                     )},
                 ],
             },
             {
                 "id": "db",
-                "title": T("DB 설계", "Database design"),
+                "title": T("DB 설계", "Database Design"),
                 "blocks": [
                     {"p": T(
                         "문제는 <code>questions → question_blanks → question_options</code>로 나누고, 정답은 <code>question_answers</code>에 분리. 애플리케이션 검증에 기대지 않고 DB 제약으로 잘못된 데이터를 막는 데 집중.",
-                        "Questions are split into <code>questions → question_blanks → question_options</code>, with answers in <code>question_answers</code>. The focus was on rejecting bad data with DB constraints rather than relying on application checks.",
+                        "Questions are split into <code>questions → question_blanks → question_options</code>, with answers in <code>question_answers</code>. The focus was on rejecting bad data with database constraints rather than relying on application checks.",
                     )},
                     {"ul": T(
                         [
@@ -445,7 +461,7 @@ PROJECTS = [
             },
             {
                 "id": "features",
-                "title": T("주요 기능", "Key features"),
+                "title": T("주요 기능", "Key Features"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -475,7 +491,7 @@ PROJECTS = [
             },
             {
                 "id": "problems",
-                "title": T("문제 해결", "Problem solving"),
+                "title": T("문제 해결", "Technical Challenges & Solutions"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -485,7 +501,7 @@ PROJECTS = [
                             "<strong>정답 노출 방지</strong> — 재풀이 화면은 정답이 포함된 오답노트 응답 대신 문제 목록 API를 사용.",
                         ],
                         [
-                            "<strong>Protecting data once the DB is the source</strong> — accounts and study records exist only in the DB. The server takes a backup every 24 hours and keeps the last seven, using the <span class=\"highlight\">SQLite online backup API</span> because copying the file mid-write can mix pages.",
+                            "<strong>Protecting data once the database is the source of truth</strong> — accounts and study records exist only in the database. The server takes a backup every 24 hours and keeps the last seven, using the <span class=\"highlight\">SQLite online backup API</span> because copying the file mid-write can mix pages.",
                             "<strong>Editing questions vs. attempt history</strong> — edits may change only text and the correct answer so option ids stay stable; changing blank or option counts is rejected. Deleting an answered question returns 409 unless <code>?force=true</code> is passed.",
                             "<strong>Authentication</strong> — passwords hashed with scrypt; tokens sent as HttpOnly/SameSite cookies with only their SHA-256 stored. State-changing requests must come from allowed origins, and API responses are no-store.",
                             "<strong>Not leaking answers</strong> — the retry screen loads questions from the question API instead of the review-note response, which contains answers.",
@@ -495,7 +511,7 @@ PROJECTS = [
             },
             {
                 "id": "results",
-                "title": T("운영 · 검증", "Operations & testing"),
+                "title": T("운영 · 검증", "Operations & Testing"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -511,7 +527,7 @@ PROJECTS = [
             },
             {
                 "id": "limits",
-                "title": T("한계 · 개선", "Limits & next steps"),
+                "title": T("한계 · 개선", "Limitations & Future Improvements"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -536,10 +552,10 @@ PROJECTS = [
         "slug": "homelab",
         "category": "service",
         "tags": ["personal"],
-        "title": T("홈랩 구축 및 서비스 인프라 운영", "Homelab & Service Infrastructure"),
+        "title": T("홈랩 구축 및 서비스 인프라 운영", "Homelab & Deployment Infrastructure"),
         "summary": T(
             "미니PC 한 대에 Proxmox·k3s·Caddy를 올리고 Argo CD GitOps로 포트폴리오·Kanglish·AlignFit을 직접 배포·운영하는 셀프 호스팅 환경.",
-            "A self-hosted setup on one mini PC: Proxmox, k3s, and Caddy, with Argo CD GitOps deploying and running this portfolio, Kanglish, and AlignFit.",
+            "Built a self-hosted Kubernetes environment on a single mini PC using Proxmox VE, k3s, and Caddy. Automated application deployments through Argo CD and GitOps to host my portfolio website, and other personal projects.",
         ),
         "intro": T(
             "Intel N100 미니PC의 Proxmox VE 위에 Caddy 리버스 프록시(LXC)와 단일 노드 Kubernetes(k3s, VM)를 분리해 두고, Traefik Gateway API와 Argo CD로 개인 서비스 3개를 배포·운영.",
@@ -548,8 +564,8 @@ PROJECTS = [
         "stack": ["Proxmox VE", "k3s", "Caddy", "Traefik", "Gateway API", "Argo CD", "GitHub Actions", "GHCR", "Docker"],
         "cover": "projects/homelab-architecture.svg",
         "hero": None,
-        "period": T("2026.03 ~ 운영 중", "2026.03 – running"),
-        "role": T("설계 · 구축 · 운영 (개인)", "Design · build · operations (solo)"),
+        "period": T("2026.03 ~ 운영 중", "2026.03 ~ Present"),
+        "role": T("설계 · 구축 · 운영 (개인)", "Architecture Design, Implementation & Operations (Solo)"),
         "team": T("개인 프로젝트", "Solo project"),
         "sections": [
             {
@@ -574,11 +590,11 @@ PROJECTS = [
             },
             {
                 "id": "architecture",
-                "title": T("인프라 아키텍처", "Infrastructure architecture"),
+                "title": T("인프라 아키텍처", "Infrastructure Architecture"),
                 "blocks": [
                     {"figures": [fig(
                         "projects/homelab-architecture.svg",
-                        T("현재 운영 구조. 실선은 사용자 요청, 점선은 배포·설정 흐름", "Current production layout. Solid lines are user traffic, dashed lines are delivery and config"),
+                        T("현재 운영 구조. 실선은 사용자 요청, 점선은 배포·설정 흐름", "Current Deployment Architecture. Solid lines are user traffic, dashed lines are delivery and configuration"),
                         "Homelab architecture: Caddy LXC and k3s VM on Proxmox, Traefik Gateway routing to Portfolio, Kanglish, AlignFit, with GitHub Actions, GHCR and Argo CD",
                     )], "wide": True},
                     {"table": {
@@ -597,7 +613,7 @@ PROJECTS = [
             },
             {
                 "id": "routing",
-                "title": T("요청 라우팅", "Request routing"),
+                "title": T("요청 라우팅", "Request Routing"),
                 "blocks": [
                     {"p": T(
                         "Caddy는 세 서비스의 HTTPS 요청을 모두 하나의 Traefik NodePort <code>30080</code>으로 전달. Traefik이 Gateway API 리소스 기준으로 Host·Path를 매칭해 Service 선택. 새 서비스는 NodePort 추가 없이 서비스 저장소에 HTTPRoute만 추가해 연결.",
@@ -661,7 +677,7 @@ PROJECTS = [
             },
             {
                 "id": "results",
-                "title": T("운영 검증 (2026-11-01)", "Verification (2026-11-01)"),
+                "title": T("운영 검증 (2026-11-01)", "Deployment Verification (2026-11-01)"),
                 "blocks": [
                     {"stats": [
                         {"value": "3", "label": T("운영 중인 서비스", "Services running")},
@@ -676,7 +692,7 @@ PROJECTS = [
             },
             {
                 "id": "limits",
-                "title": T("한계 · 개선", "Limits & next steps"),
+                "title": T("한계 · 개선", "Limitations & Future Improvements"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -705,18 +721,18 @@ PROJECTS = [
         "title": "TOSEL SSO",
         "summary": T(
             "TOSEL 서비스들의 학습-평가-분석 사이클을 잇는 통합 유저 관리 서비스. JWT 쿠키 발급, S2S REST API 담당.",
-            "An integrated user service linking the learn-assess-analyze cycle across TOSEL services. I handled JWT cookie issuing and the S2S REST APIs.",
+            "An integrated user management service linking the learn-assess-analyze cycle across TOSEL services. Handled JWT cookie issuance and S2S REST APIs.",
         ),
         "intro": T(
             "TOSEL Lab과 콘텐츠 서비스들이 한 번의 로그인으로 사용자 정보와 데이터 접근 권한을 공유하도록 만든 SSO 서비스.",
-            "An SSO service that lets TOSEL Lab and its content services share user identity and data access rights from a single login.",
+            "An SSO service that lets TOSEL Lab and its learning modules share user identity and data access rights from a single login.",
         ),
         "stack": ["Python", "Flask", "JWT", "CORS", "MariaDB"],
         "cover": "sso_image.png",
         "cover_fit": "contain",
         "hero": "sso_image.png",
         "period": "2022.04 ~ 2022.05",
-        "role": T("백엔드 개발 (S2S API)", "Backend development (S2S APIs)"),
+        "role": T("백엔드 개발 (S2S API)", "Backend Development (S2S APIs)"),
         "team": "Backend 2",
         "org": T("(주) 에듀토셀", "Edutosel Co., Ltd."),
         "sections": [
@@ -731,22 +747,22 @@ PROJECTS = [
                             "<strong>access-token</strong> — refresh-token으로 발급, 지정된 권한 범위 안에서만 데이터 요청, 연장 불가.",
                         ],
                         [
-                            "The SSO server issues JWT cookies to manage login state and data access; built on CORS to work with services on other subdomains.",
-                            "<strong>refresh-token</strong> — keeps the login alive and is renewed before it expires.",
-                            "<strong>access-token</strong> — issued from the refresh-token, grants access only within its scope, cannot be extended.",
+                            "The SSO server issues JWT cookies to manage authentication state and data access, with CORS configured for cross-origin requests from services on other subdomains.",
+                            "<strong>Refresh token</strong> — maintains the user's authenticated session and is renewed before it expires.",
+                            "<strong>Access token</strong> — issued using the refresh token, grants access only within its scope, and cannot be extended.",
                         ],
                     )},
                     {"steps": [
                         T("로그인", "Login"),
-                        T("refresh-token 발급 (쿠키)", "Issue refresh-token (cookie)"),
-                        T("access-token 발급", "Issue access-token"),
+                        T("refresh-token 발급 (쿠키)", "Issue refresh token (cookie)"),
+                        T("access-token 발급", "Issue access token"),
                         T("서비스별 권한 범위 내 요청", "Scoped requests per service"),
                     ]},
                 ],
             },
             {
                 "id": "role",
-                "title": T("담당 역할", "My role"),
+                "title": T("담당 역할", "Role & Contributions"),
                 "blocks": [
                     {"ul": T(
                         ["서비스 간 사용자 정보를 제공하는 S2S REST API 구축."],
@@ -756,11 +772,11 @@ PROJECTS = [
             },
             {
                 "id": "lessons",
-                "title": T("배운 점", "Lessons"),
+                "title": T("배운 점", "Key Takeaways"),
                 "blocks": [
                     {"p": T(
                         "통합 회원 DB는 모든 서비스가 공통으로 쓰는 회원 정보를 먼저 파악한 뒤 설계해야 한다는 점을 체감.",
-                        "I learned that an integrated member DB has to start from the member data every service shares.",
+                        "Learned that a unified user database must be designed around the user data shared by every service.",
                     )},
                 ],
             },
@@ -772,20 +788,20 @@ PROJECTS = [
         "category": "service",
         "parent": "tosel-lab",
         "tags": ["work", "team"],
-        "title": "Business Model Refactoring",
+        "title": T("Business Model Refactoring", "Business Process & Software Architecture Redesign"),
         "summary": T(
             "10년간 유지보수만 이어 온 TOSEL 시험 사이트 분석, 시험·학습 서비스를 Microservices 구조로 재설계.",
-            "Analyzed a TOSEL test site maintained for a decade and redesigned test and learning services as microservices.",
+            "Analyzed a TOSEL examination website that had only been maintained for a decade, and redesigned the examination and learning services as microservices.",
         ),
         "intro": T(
             "TOSEL Business Process Model을 Microservices Architecture 기반으로 재설계한 프로젝트. TOSEL Lab 개발과 같은 기간에 진행.",
-            "A redesign of TOSEL's business process model on a microservices architecture, carried out alongside TOSEL Lab.",
+            "A redesign of TOSEL's business process model based on a microservices architecture, carried out alongside TOSEL Lab.",
         ),
-        "stack": ["Microservices", "DB Modeling", "ERD", "REST API"],
+        "stack": ["Microservices", "Database Modeling", "ERD", "REST API"],
         "cover": "refactor_modeling2.png",
         "hero": "refactor_modeling2.png",
         "period": "2022.03 ~ 2022.06",
-        "role": T("기획 · 리팩토링 설계 참여", "Planning · refactoring design"),
+        "role": T("기획 · 리팩토링 설계 참여", "Planning · Refactoring Design"),
         "team": "Backend 2 · Frontend 1 · Designer 1",
         "org": T("(주) 에듀토셀", "Edutosel Co., Ltd."),
         "sections": [
@@ -800,16 +816,16 @@ PROJECTS = [
                             "기존 사이트에 확장 서비스를 붙이기엔 구조적 문제가 많았음.",
                         ],
                         [
-                            "The old TOSEL website was a test-taker platform for registration, changes, and score checks.",
-                            "Post-COVID, TOSEL started a learning content business (TOSEL Lab) and needed to expand.",
-                            "The old site had too many structural problems to extend.",
+                            "The legacy TOSEL website was an examination management platform for registration, changes, and score checks.",
+                            "Post-COVID, TOSEL launched a digital learning business (TOSEL Lab) and needed to expand its services.",
+                            "The legacy website had too many structural problems to extend.",
                         ],
                     )},
                 ],
             },
             {
                 "id": "problems",
-                "title": T("문제 정의", "Problem"),
+                "title": T("문제 정의", "Problem Statement"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -818,24 +834,24 @@ PROJECTS = [
                             "<strong>서비스 혼재</strong> — 대상 사용자가 다른 서비스가 Monolithic 구조에 섞여 사용·관리(Admin/ERP)가 어려움.",
                         ],
                         [
-                            "<strong>Outdated code</strong> — only maintained for 10 years; an old JDK blocked HTTPS-based API calls.",
-                            "<strong>Unnormalized DB</strong> — ad-hoc structures piled up duplicate and garbage data, breaking integrity.",
-                            "<strong>Mixed services</strong> — services for different users were tangled in a monolith, hard to use and manage (Admin/ERP).",
+                            "<strong>Outdated code</strong> — only maintained for 10 years; an outdated JDK version prevented HTTPS-based API calls.",
+                            "<strong>Non-normalized database</strong> — ad-hoc structures accumulated duplicate, invalid, or inconsistent data, compromising data integrity.",
+                            "<strong>Mixed services</strong> — services for different user groups were tangled in a legacy monolithic architecture, making them hard to use and manage (Admin/ERP).",
                         ],
                     )},
                     {"figures": [
-                        fig("refactor_oldtosel_ppt1.png", T("기존 Monolithic 구조", "Old monolithic structure")),
-                        fig("refactor_oldtosel_site.png", T("기존 TOSEL 사이트", "Old TOSEL site")),
-                        fig("refactor_oldtosel_site2.png", T("기존 TOSEL 사이트 · 시험 레벨 안내", "Old TOSEL site · test levels")),
-                        fig("refactoring_erd1.png", T("기존 DB 분석 ERD", "ERD of the old DB")),
+                        fig("refactor_oldtosel_ppt1.png", T("기존 Monolithic 구조", "Legacy monolithic architecture")),
+                        fig("refactor_oldtosel_site.png", T("기존 TOSEL 사이트", "Legacy TOSEL website")),
+                        fig("refactor_oldtosel_site2.png", T("기존 TOSEL 사이트 · 시험 레벨 안내", "Legacy TOSEL website · test levels")),
+                        fig("refactoring_erd1.png", T("기존 DB 분석 ERD", "ERD of the legacy database")),
                         fig("refactor_modeling2.png", T("재설계한 비즈니스 프로세스 모델", "Redesigned business process model")),
-                        fig("refactoring_erd3.png", T("재설계 ERD", "Redesigned ERD")),
+                        fig("refactoring_erd3.png", T("재설계 ERD", "Revised database schema (ERD)")),
                     ]},
                 ],
             },
             {
                 "id": "solution",
-                "title": T("해결 · 역할", "Solution & role"),
+                "title": T("해결 · 역할", "Solution & Contributions"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -844,9 +860,9 @@ PROJECTS = [
                             "기존 구조의 한계를 분석하고, 서비스 경계를 나누는 아키텍처 설계를 경험.",
                         ],
                         [
-                            "Designed the full renewal of the test site and the new learning sites on a microservices architecture.",
-                            "Ran alongside TOSEL Lab; took part in all planning and refactoring decisions.",
-                            "Analyzed the old structure's limits and practiced drawing service boundaries.",
+                            "Designed the full modernization of the examination website and the new learning platform on a microservices architecture.",
+                            "Ran alongside TOSEL Lab; participated in overall planning and refactoring.",
+                            "Analyzed the limitations of the legacy architecture and defined service boundaries.",
                         ],
                     )},
                 ],
@@ -859,26 +875,26 @@ PROJECTS = [
         "category": "service",
         "parent": "tosel-lab",
         "tags": ["work", "team"],
-        "title": T("TOSEL 교재몰 (SCM)", "TOSEL Book Mall (SCM)"),
+        "title": T("TOSEL 교재몰 (SCM)", "TOSEL Textbook Ordering & SCM System"),
         "summary": T(
             "공급망관리시스템(SCM)과 쇼핑몰 역할을 함께 하는 교재몰. 교재 DB, 유저별 권한 관리, S2S API 설계·개발.",
-            "A book mall that works as both a supply chain system and an online shop. I designed the book DB, per-user permissions, and S2S APIs.",
+            "A textbook ordering platform that serves as both a supply chain management (SCM) system and an online store. Designed the textbook database, role-based permissions, and S2S APIs.",
         ),
         "intro": T(
             "전화·팩스·이메일로 흩어져 있던 교재 주문과 엑셀 수기 재고 관리를 하나로 묶은 TOSEL 교재몰.",
-            "The TOSEL book mall, consolidating textbook orders that arrived by phone, fax, and email, and stock tracked by hand in Excel.",
+            "The TOSEL textbook ordering system, consolidating orders that arrived by phone, fax, and email, and inventory tracked manually in Excel.",
         ),
-        "stack": ["DB Design", "REST API", "Web · Mobile"],
+        "stack": ["Database Design", "REST API", "Web · Mobile"],
         "cover": "mall_main.png",
         "hero": "mall_main.png",
         "period": "2022.01 ~ 2022.04",
-        "role": T("기획 · DB 설계 · 백엔드", "Planning · DB design · backend"),
+        "role": T("기획 · DB 설계 · 백엔드", "Planning · Database Design · Backend"),
         "team": "Backend 2 · Frontend 1 · Designer 1",
         "org": T("(주) 에듀토셀", "Edutosel Co., Ltd."),
         "sections": [
             {
                 "id": "requirements",
-                "title": T("요구사항 · SCM 선택", "Requirements · why SCM"),
+                "title": T("요구사항 · SCM 선택", "Requirements & Why SCM"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -893,14 +909,14 @@ PROJECTS = [
                             "Four user types (general members, regional offices, distributors, etc.) need different features and views.",
                             "Distributors and regional offices order in bulk, so reprint decisions are needed.",
                             "Orders arrived by phone, fax, email, and messenger and needed one channel.",
-                            "Manual Excel tracking caused price and stock mismatches; automation was needed.",
+                            "Manual Excel tracking caused price and inventory mismatches, so automation was needed.",
                         ],
                     )},
                 ],
             },
             {
                 "id": "design",
-                "title": T("설계 · 구현", "Design & implementation"),
+                "title": T("설계 · 구현", "Design & Implementation"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -909,7 +925,7 @@ PROJECTS = [
                         ],
                         [
                             "Web and mobile support; project planning, user flows, and wireframes.",
-                            "<span class=\"highlight\">Book DB, per-user permission system, S2S APIs</span>, main and detail pages.",
+                            "<span class=\"highlight\">Textbook database, role-based permission system, S2S APIs</span>, main and detail pages.",
                         ],
                     )},
                     {"figures": [
@@ -917,18 +933,18 @@ PROJECTS = [
                         fig("mall_user_category.png", T("사용자 유형 정의", "User types")),
                         fig("mall_wireframe.png", T("와이어프레임", "Wireframe")),
                         fig("mall_admin_wireframe.png", T("관리자 와이어프레임", "Admin wireframe")),
-                        fig("mall_bookdetail.png", T("교재 상세 화면", "Book detail")),
-                        fig("mall_detail.png", T("카테고리별 교재 목록", "Books by category")),
+                        fig("mall_bookdetail.png", T("교재 상세 화면", "Textbook detail")),
+                        fig("mall_detail.png", T("카테고리별 교재 목록", "Textbooks by category")),
                     ]},
                 ],
             },
             {
                 "id": "lessons",
-                "title": T("배운 점", "Lessons"),
+                "title": T("배운 점", "Key Takeaways"),
                 "blocks": [
                     {"p": T(
                         "기존 사업 구조를 빠르게 파악해 필요한 기능을 정의하고 개발한 경험.",
-                        "I practiced learning an existing business quickly and turning it into a feature list.",
+                        "Learned to quickly understand an existing business and translate it into feature requirements.",
                     )},
                 ],
             },
@@ -939,47 +955,47 @@ PROJECTS = [
         "slug": "nexell-renewal",
         "category": "service",
         "tags": ["outsourced"],
-        "title": T("넥셀시스템 웹사이트 리뉴얼", "Nexel System Website Renewal"),
+        "title": T("넥셀시스템 웹사이트 리뉴얼", "Nexell System Website Modernization"),
         "summary": T(
             "노후화된 기업 웹사이트를 전면 리뉴얼한 외주 프로젝트. 레이아웃 재정비, PHP 레거시 리팩토링, 응답 속도 개선 담당.",
-            "Contract development renewing an aging corporate website: layout overhaul, legacy PHP refactoring, and faster responses.",
+            "A contract project modernizing an aging corporate website: layout redesign, legacy PHP refactoring, and faster response times.",
         ),
         "intro": T(
             "넥셀시스템 주식회사의 기업 웹사이트를 리뉴얼한 외주 프로젝트.",
-            "A freelance project to renew Nexel System's corporate website.",
+            "A contract project to modernize Nexell System's corporate website.",
         ),
         "stack": ["PHP", "JavaScript", "HTML/CSS"],
         "cover": "nexell_new.png",
         "hero": "nexell_new.png",
         "period": "2025.02 ~ 2025.06",
-        "role": T("웹 개발 (외주)", "Web development (freelance)"),
+        "role": T("웹 개발 (외주)", "Web Development (Freelance)"),
         "team": T("외주", "Contract Development"),
         "sections": [
             {
                 "id": "work",
-                "title": T("주요 업무", "Key work"),
+                "title": T("주요 업무", "Key Work"),
                 "blocks": [
                     {"ul": T(
                         [
                             "기존 웹사이트 전체 레이아웃 재정비 및 신규 페이지 구축.",
                             "디자인 요소와 인터랙션을 개선해 UI/UX 정리.",
-                            "노후 DB를 분석하고 <span class=\"highlight\">Front-end 기반 정적 데이터 처리 구조</span>로 재설계.",
+                            "노후 DB를 분석하고 <span class=\"highlight\">프론트엔드 기반 정적 데이터 처리 구조</span>로 재설계.",
                             "PHP 레거시 서버 코드 리팩토링 — 불필요한 의존성 제거, 코드 모듈화, 로직 재구성.",
                             "경량화와 최적화로 <span class=\"highlight\">웹사이트 응답 속도 개선</span>.",
                         ],
                         [
-                            "Reorganized the entire site layout and built new pages.",
-                            "Cleaned up UI/UX by improving design elements and interactions.",
-                            "Analyzed the aging DB and redesigned it as a <span class=\"highlight\">front-end based static data structure</span>.",
-                            "Refactored legacy PHP code — removed unneeded dependencies, modularized code, restructured logic.",
-                            "<span class=\"highlight\">Faster responses</span> through lightweighting and optimization.",
+                            "Redesigned the existing corporate website and developed new pages.",
+                            "Enhanced the user experience by refining UI components and interactions.",
+                            "Analyzed the legacy database and redesigned the architecture for <span class=\"highlight\">client-side static data processing</span>.",
+                            "Refactored the legacy PHP backend — removed unnecessary dependencies, modularized code, and restructured logic.",
+                            "<span class=\"highlight\">Improved response times</span> through lightweighting and optimization.",
                         ],
                     )},
                 ],
             },
             {
                 "id": "result",
-                "title": T("리뉴얼 전 / 후", "Before / after"),
+                "title": T("리뉴얼 전 / 후", "Before / After"),
                 "blocks": [
                     {"figures": [
                         fig("nexell_old.png", T("리뉴얼 전", "Before")),
@@ -1007,7 +1023,7 @@ PROJECTS = [
         "cover": "sarangmoa_category.jpg",
         "hero": "sarangmoa_category.jpg",
         "period": "2024.11 ~ 2024.12",
-        "role": T("웹 개발", "Web development"),
+        "role": T("웹 개발", "Web Development"),
         "team": T("개인 프로젝트", "Solo project"),
         "sections": [
             {
@@ -1030,7 +1046,7 @@ PROJECTS = [
             },
             {
                 "id": "features",
-                "title": T("주요 구현", "Key features"),
+                "title": T("주요 구현", "Key Features"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -1087,7 +1103,7 @@ PROJECTS = [
         "cover": "card8.png",
         "hero": "card8.png",
         "period": "2021.05 ~ 2021.06",
-        "role": T("웹 개발", "Web development"),
+        "role": T("웹 개발", "Web Development"),
         "team": T("2명", "2 people"),
         "sections": [
             {
@@ -1109,7 +1125,7 @@ PROJECTS = [
                     {"figures": [
                         fig("card8.png", T("개발 배경과 소개", "Background and overview")),
                         fig("card4.png", T("프로젝트 일정", "Project schedule")),
-                        fig("card5.png", T("DB 정의서", "DB definition")),
+                        fig("card5.png", T("DB 정의서", "Database specification")),
                         fig("card9.png", T("홈페이지 구조", "Site structure")),
                         fig("card10.png", T("사용자/관리자 로그인 · OAuth2", "User/admin login · OAuth2")),
                         fig("card11.png", T("카드 차트 · 비교함 담기", "Card chart · add to comparison")),
@@ -1151,58 +1167,58 @@ PROJECTS = [
         "title": "AlignFit",
         "summary": T(
             "사진으로 자세 정렬을 분석하고 운동 영상을 평가해 홈케어 운동을 추천하는 앱. Android · FastAPI · MediaPipe · PyTorch.",
-            "An app that analyzes posture from photos and evaluates exercise videos to recommend home-care exercises. Android, FastAPI, MediaPipe, PyTorch.",
+            "An AI-powered mobile application that analyzes postural alignment from photos, evaluates exercise form from videos, and recommends personalized exercises for home use.",
         ),
         "intro": T(
             "Android 앱이 사진·영상을 올리면 FastAPI 백엔드가 MediaPipe로 포즈 랜드마크를 뽑아 정렬 상태를 분석하거나, 학습한 MLP로 동작 품질과 운동 종류를 판별. 의료기기가 아니며 진단 기능 없음.",
-            "The Android app uploads a photo or video; the FastAPI backend extracts pose landmarks with MediaPipe to analyze alignment, or uses trained MLPs to judge movement quality and exercise type. It is not a medical device and does not diagnose.",
+            "The Android app uploads a photo or video; the FastAPI backend extracts pose landmarks with MediaPipe to analyze alignment, or uses trained MLPs to assess exercise form and classify exercise type. It is not a medical device and does not provide diagnoses.",
         ),
         "stack": ["Kotlin", "Jetpack Compose", "FastAPI", "MediaPipe", "PyTorch", "OpenCV", "SQLite", "Docker"],
         "cover": "projects/alignfit-banner-og.webp",
         "hero": "projects/alignfit-banner.webp",
         "hero_mobile": "projects/alignfit-banner-og.webp",
         "period": "2026.05 ~",
-        "role": T("앱 · 백엔드 · 모델 학습 · 배포", "App · backend · model training · deployment"),
+        "role": T("앱 · 백엔드 · 모델 학습 · 배포", "App · Backend · Model Training · Deployment"),
         "team": T("개인 프로젝트 (모바일프로그래밍 · 지능형멀티미디어시스템)", "Solo project (Mobile Programming · Intelligent Multimedia Systems)"),
         "sections": [
             {
                 "id": "problem",
-                "title": T("문제 정의", "Problem"),
+                "title": T("문제 정의", "Problem Statement"),
                 "blocks": [
                     {"p": T(
                         "통증 부위와 자세 사진만으로 어깨·골반 높이 차이 같은 정렬 상태를 확인하고, 운동 영상을 올리면 동작이 올바른지와 어떤 운동인지 판별해 집에서 할 수 있는 운동을 추천하는 것이 목표.",
-                        "The goal: from pain areas and a posture photo, show alignment issues such as shoulder or hip height differences; from an exercise video, judge whether the movement is correct and which exercise it is, then recommend home exercises.",
+                        "The goal: from pain areas and a posture photo, show alignment issues such as shoulder or hip height differences; from an exercise video, assess whether the exercise form is correct and which exercise it is, then recommend at-home exercises.",
                     )},
                 ],
             },
             {
                 "id": "screens",
-                "title": T("앱 화면", "App screens"),
+                "title": T("앱 화면", "App Screens"),
                 "blocks": [
                     {"p": T(
                         "불편한 부위 선택 → 전신 사진 분석 → 결과 확인 → 상담 메모 · 맞춤 운동 → 움직임 평가 순서.",
-                        "Pick where it hurts → full-body photo analysis → result → consultation memo and exercises → movement evaluation.",
+                        "Select Areas of Discomfort → Full-Body Photo Analysis → Results → Consultation Notes & Exercises → Exercise Form Assessment.",
                     )},
                     {"portrait": True, "figures": [
-                        fig("projects/alignfit-flow.webp", T("전체 흐름", "Full flow"), thumb="projects/alignfit-flow-thumb.webp"),
+                        fig("projects/alignfit-flow.webp", T("전체 흐름", "User Workflow"), thumb="projects/alignfit-flow-thumb.webp"),
                         fig("projects/alignfit-home.webp", T("홈", "Home")),
-                        fig("projects/alignfit-pain.webp", T("불편한 부위 선택", "Choose where it hurts")),
+                        fig("projects/alignfit-pain.webp", T("불편한 부위 선택", "Select Areas of Discomfort")),
                         fig("projects/alignfit-body-map.webp", T("바디맵으로 부위 확인", "Body map")),
                         fig("projects/alignfit-photo-selected.webp", T("전신 사진 업로드", "Upload a full-body photo")),
                         fig("projects/alignfit-result-1.webp", T("자세 분석 결과", "Posture analysis result")),
                         fig("projects/alignfit-result-2.webp", T("통증 부위와 함께 본 해석", "Reading the result with pain areas")),
                         fig("projects/alignfit-result-3.webp", T("측정값 · 부위별 상세", "Measurements by body part")),
-                        fig("projects/alignfit-consult-1.webp", T("상담 메모", "Consultation memo")),
+                        fig("projects/alignfit-consult-1.webp", T("상담 메모", "Consultation Notes")),
                         fig("projects/alignfit-consult-2.webp", T("상담 때 함께 정리할 내용", "What to bring to a consultation")),
                         fig("projects/alignfit-exercise-1.webp", T("부위별 맞춤 운동 추천", "Exercises by body area")),
                         fig("projects/alignfit-exercise-2.webp", T("운동 방법 안내", "Exercise guide")),
-                        fig("projects/alignfit-evaluate.webp", T("움직임 평가 (영상 업로드)", "Movement evaluation (video upload)")),
+                        fig("projects/alignfit-evaluate.webp", T("움직임 평가 (영상 업로드)", "Exercise Form Assessment (video upload)")),
                     ]},
                 ],
             },
             {
                 "id": "exercises",
-                "title": T("추천 운동 동작", "Exercise library"),
+                "title": T("추천 운동 동작", "Exercise Library"),
                 "blocks": [
                     {"p": T(
                         "분석 결과에 따라 추천되는 운동 19종. 목·어깨 → 허리·코어 → 하체 순서.",
@@ -1233,21 +1249,21 @@ PROJECTS = [
             },
             {
                 "id": "architecture",
-                "title": T("아키텍처 · 데이터 흐름", "Architecture & data flow"),
+                "title": T("아키텍처 · 데이터 흐름", "Architecture & Data Flow"),
                 "blocks": [
                     {"steps": [
                         T("Android 앱 (Compose · Retrofit)", "Android app (Compose · Retrofit)"),
                         T("HTTPS · multipart 업로드", "HTTPS · multipart upload"),
                         T("FastAPI (k3s)", "FastAPI (k3s)"),
                         T("MediaPipe 랜드마크 33개", "MediaPipe, 33 landmarks"),
-                        T("분석 · 추론 · 추천 DB", "Analysis · inference · recommendation DB"),
+                        T("분석 · 추론 · 추천 DB", "Analysis · inference · recommendation database"),
                         T("JSON 결과 + 주석 이미지", "JSON result + annotated image"),
                     ]},
                     {"table": {
                         "head": [T("엔드포인트", "Endpoint"), T("입력", "Input"), T("처리", "Processing")],
                         "rows": [
                             ["POST /analyze/image", T("JPEG/PNG ≤ 20MB", "JPEG/PNG ≤ 20MB"), T("포즈 랜드마크 → 규칙 기반 정렬 분석 (어깨·골반·머리·몸통 중심선·발 방향) → 팁 + 주석 이미지", "Pose landmarks → rule-based alignment (shoulder, hip, head, trunk line, feet) → tips + annotated image")],
-                            ["POST /predict", T("영상 ≤ 100MB, ≤ 60초", "Video ≤ 100MB, ≤ 60 s"), T("2프레임마다 PoseLandmarker → 69차원 특징 → MLP 2개 (동작 품질, 운동 9종) → SQLite 추천", "PoseLandmarker every 2nd frame → 69-d features → two MLPs (quality, 9 exercises) → SQLite recommendations")],
+                            ["POST /predict", T("영상 ≤ 100MB, ≤ 60초", "Video ≤ 100MB, ≤ 60 s"), T("2프레임마다 PoseLandmarker → 69차원 특징 → MLP 2개 (동작 품질, 운동 9종) → SQLite 추천", "PoseLandmarker every 2nd frame → 69-dimensional feature vectors → two MLPs (form quality, 9 exercises) → SQLite recommendations")],
                             ["GET /health", "–", T("서버·영상 모델 로드 상태", "Server and video model status")],
                         ],
                     }},
@@ -1255,7 +1271,7 @@ PROJECTS = [
             },
             {
                 "id": "ai",
-                "title": T("AI 활용", "AI usage"),
+                "title": T("AI 활용", "ML Implementation"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -1266,7 +1282,7 @@ PROJECTS = [
                         ],
                         [
                             "<strong>Photo analysis</strong> — no trained model: slopes, center offsets, and angles from MediaPipe landmarks, graded by thresholds (e.g. trunk tilt 3°/7°, foot direction 8°/15°). Items with low landmark visibility are not judged.",
-                            "<strong>Video evaluation</strong> — a 69-d vector from the mean/std/range/max of 15 joint angles plus 9 left-right symmetry features; two PyTorch MLPs classify movement quality (correct/incorrect) and exercise type (9 classes).",
+                            "<strong>Exercise form assessment</strong> — a 69-dimensional feature vector from the mean/std/range/max of 15 joint angles plus 9 left-right symmetry features; two PyTorch MLPs classify movement quality (correct/incorrect) and exercise type (9 classes).",
                             "Production inference is a standalone port of the research feature extractor and never imports the research code (<code>src/</code>).",
                             "<code>torch.load</code> unpickles, so model files are checked against SHA256 sums before loading.",
                         ],
@@ -1275,7 +1291,7 @@ PROJECTS = [
             },
             {
                 "id": "results",
-                "title": T("테스트 · 결과", "Testing & results"),
+                "title": T("테스트 · 결과", "Testing & Results"),
                 "blocks": [
                     {"p": T(
                         "MobiPhysio 데이터셋(24명, 534개 시퀀스)을 피험자 단위로 train/val/test 분할해, 같은 사람이 학습과 평가에 동시에 들어가지 않게 함. 클래스 불균형을 고려해 macro-F1을 기준 지표로 사용.",
@@ -1329,40 +1345,40 @@ PROJECTS = [
         "slug": "llm-routing",
         "category": "research",
         "tags": ["personal"],
-        "title": "Cost-Aware Efficient Routing",
+        "title": "Cost-Aware Efficient LLM Routing",
         "summary": T(
             "LLM 코드 리뷰 하네스 앞에 Laya decision model 라우터를 붙여 커밋마다 필요한 검사만 호출. API 비용 40.4~42.1% 절감.",
-            "Put a Laya decision-model router in front of an LLM code-review harness and measured a 40.4–42.1% API cost drop when only the needed checks run per commit.",
+            "Integrated the Laya decision model into an LLM-based code review harness to selectively invoke reviewers for each commit, reducing API costs by 40.4–42.1% compared with the baseline in a 40-commit experiment.",
         ),
         "intro": T(
             "커밋마다 일관성(CA)·보안(VA)·형식(FA) 리뷰어를 항상 고성능 모델로 전부 부르는 대신, 라우터가 필요한 검사와 모델 크기를 고르게 했을 때 비용·호출 수·판정 성능·시간이 어떻게 달라지는지 비교한 실험.",
-            "Instead of always calling consistency (CA), security (VA), and format (FA) reviewers on a strong model for every commit, a router picks the checks and model size; the experiment compares cost, calls, accuracy, and time.",
+            "Instead of always calling consistency (CA), security (VA), and format (FA) reviewers on a higher-capability model for every commit, a router selects the checks and the model tier; the experiment compares cost, calls, accuracy, and time.",
         ),
         "stack": ["Python", "Claude API", "Laya", "Structured Output"],
         "cover": "laya_structure.jpg",
         "hero": "laya_structure.jpg",
         "period": "2026",
-        "role": T("설계 · 구현 · 라벨링 · 분석", "Design · implementation · labeling · analysis"),
+        "role": T("설계 · 구현 · 라벨링 · 분석", "Design · Implementation · Labeling · Analysis"),
         "team": T("개인 실험", "Solo experiment"),
         "sections": [
             {
                 "id": "problem",
-                "title": T("문제 정의", "Problem"),
+                "title": T("문제 정의", "Problem Statement"),
                 "blocks": [
                     {"p": T(
                         "CodeAgent(EMNLP 2024)의 CA·VA·FA 리뷰 과제를 참고해 단순한 리뷰 하네스 구현. 모든 커밋에 세 리뷰어를 strong 모델로 호출하면 비용과 시간이 커서, 하네스 앞단에 의사결정 단계를 두고 커밋별로 필요한 검사만 고르게 함.",
-                        "Based on the CA/VA/FA review tasks from CodeAgent (EMNLP 2024), I built a simple review harness. Calling all three reviewers on a strong model for every commit is costly and slow, so a decision step in front of the harness picks only the checks each commit needs.",
+                        "Based on the CA/VA/FA review tasks from CodeAgent (EMNLP 2024), I built a simple review harness. Calling all three reviewers on a higher-capability model for every commit is costly and slow, so a decision step in front of the harness picks only the checks each commit needs.",
                     )},
                 ],
             },
             {
                 "id": "architecture",
-                "title": T("아키텍처 · 처리 흐름", "Architecture & flow"),
+                "title": T("아키텍처 · 처리 흐름", "Architecture & Flow"),
                 "blocks": [
                     {"steps": [
                         T("커밋 (메시지 · diff · 문맥)", "Commit (message · diff · context)"),
                         T("라우터: VA·FA 필요 여부", "Router: VA/FA needed?"),
-                        T("줄 수 규칙: small / strong", "Line rule: small / strong"),
+                        T("줄 수 규칙: small / strong", "Line-count rule: lower-cost / higher-capability model"),
                         T("리뷰어 호출 (CA 항상 + 선택된 VA·FA)", "Call reviewers (CA always + chosen VA/FA)"),
                         T("구조화 출력 → 채점", "Structured output → scoring"),
                     ]},
@@ -1376,16 +1392,16 @@ PROJECTS = [
                         [
                             "The <span class=\"highlight\">Laya decision model</span> runs on local CPU to decide whether security/format checks are needed — the router adds no external API cost.",
                             "Conservative rule: if a \"not needed\" answer has confidence below 0.7, the check runs anyway.",
-                            "Model tier by lines changed (≤5 small, ≥6 strong). Laya's complexity output is logged only.",
+                            "Model tier by lines changed (≤5 lower-cost model, ≥6 higher-capability model). Laya's complexity output is logged only.",
                             "A swappable router slot compares five conditions — all, rule, laya_v1, laya_v2, small_llm — through one interface.",
                         ],
                     )},
-                    {"figures": [fig("laya_setup.jpg", T("실험 구성", "Experiment setup"))]},
+                    {"figures": [fig("laya_setup.jpg", T("실험 구성", "Experimental Setup"))]},
                 ],
             },
             {
                 "id": "method",
-                "title": T("실험 설계", "Experiment design"),
+                "title": T("실험 설계", "Experimental Design"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -1396,7 +1412,7 @@ PROJECTS = [
                         [
                             "Hand-labeled 40 commits from a public Zenodo dataset (12 CA mismatches — 7 natural, 5 synthetic / 9 security-relevant).",
                             "40 × 3 checks × 2 models = <span class=\"highlight\">240 review outputs generated once and cached</span>, along with router decisions — reruns give identical results regardless of LLM non-determinism (output md5 matched).",
-                            "Metrics: API cost, reviewer calls, tokens, CA accuracy/F1, missed security assignments, and sequential/parallel time estimates.",
+                            "Metrics: API cost, reviewer calls, tokens, CA accuracy/F1, missed security review assignments, and sequential/parallel time estimates.",
                         ],
                     )},
                 ],
@@ -1408,10 +1424,10 @@ PROJECTS = [
                     {"stats": [
                         {"value": "40.4–42.1%", "label": T("API 비용 절감 (Laya v1·v2)", "API cost reduction (Laya v1/v2)")},
                         {"value": "14.2–18.3%", "label": T("리뷰어 호출 감소", "Fewer reviewer calls")},
-                        {"value": "0 / 9", "label": T("보안 검토 배정 누락", "Missed security assignments")},
+                        {"value": "0 / 9", "label": T("보안 검토 배정 누락", "Missed Security Review Assignments")},
                     ]},
                     {"table": {
-                        "head": [T("조건", "Condition"), T("리뷰어 호출", "Calls"), T("API 비용", "API cost"), T("절감률", "Saving"), T("CA 정답률", "CA accuracy"), T("VA 누락", "VA missed"), T("순차 시간", "Seq. time")],
+                        "head": [T("조건", "Condition"), T("리뷰어 호출", "Calls"), T("API 비용", "API cost"), T("절감률", "Cost Reduction"), T("CA 정답률", "CA accuracy"), T("VA 누락", "VA missed"), T("순차 시간", "Seq. time")],
                         "rows": [
                             ["all", "120", "$0.5534", "–", "97.5%", "0/9", "6.42s"],
                             ["rule", "68", "$0.1817", "67.2%", "92.5%", "2/9", "3.32s"],
@@ -1429,7 +1445,7 @@ PROJECTS = [
             },
             {
                 "id": "limits",
-                "title": T("해석 · 한계", "Interpretation & limits"),
+                "title": T("해석 · 한계", "Discussion & Limitations"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -1441,7 +1457,7 @@ PROJECTS = [
                         ],
                         [
                             "The result is about API cost. CA accuracy fell from 97.5% to 92.5%, and the CPU sequential time estimate rose from 6.42 s to 9.48 s.",
-                            "The cheapest condition here was the small LLM router (small_llm). Laya saved cost versus the baseline but was not the cheapest option.",
+                            "The cheapest condition here was the smaller LLM router (small_llm). Laya saved cost versus the baseline but was not the cheapest option.",
                             "Model-tier rules and skipped calls were applied together, so Laya's own contribution was not isolated. 40 samples, no repeated runs.",
                             "\"VA missed 0/9\" means every security-relevant commit got a security reviewer, not a vulnerability detection rate.",
                             "Each reviewer is a single LLM call. Multi-step agent loops and graph-based workflows were out of scope.",
@@ -1473,12 +1489,12 @@ PROJECTS = [
         "cover": "talkie_structure.jpg",
         "hero": "talkie_structure.jpg",
         "period": "2026.05",
-        "role": T("기획 참여 · 테스트/평가 설계 · 결과 분석", "Planning · test & evaluation design · result analysis"),
+        "role": T("기획 참여 · 테스트/평가 설계 · 결과 분석", "Planning · Test & Evaluation Design · Result Analysis"),
         "team": T("팀 프로젝트 (기계학습개론)", "Team project (Intro to Machine Learning)"),
         "sections": [
             {
                 "id": "question",
-                "title": T("배경 · 문제 정의", "Background & question"),
+                "title": T("배경 · 문제 정의", "Research Background & Objectives"),
                 "blocks": [
                     {"p": T(
                         "Talkie에게 GPS의 쓸모를 물으면 GPS를 눈으로 보는 방향 계기처럼 설명함. 질문은 이해했지만 단어를 모르는 상황. 현대 용어가 들어간 질문에 엉뚱하게 답할 때, 추론을 못 한 것인지 단어를 몰라서인지 구분되지 않는다는 점이 출발점.",
@@ -1492,7 +1508,7 @@ PROJECTS = [
             },
             {
                 "id": "method",
-                "title": T("실험 설계", "Experiment design"),
+                "title": T("실험 설계", "Experimental Design"),
                 "blocks": [
                     {"steps": [
                         T("용어 탐지 (사전 141개 표현)", "Term detection (141-entry dictionary)"),
@@ -1523,7 +1539,7 @@ PROJECTS = [
             },
             {
                 "id": "metrics",
-                "title": T("데이터 · 평가 지표", "Data & metrics"),
+                "title": T("데이터 · 평가 지표", "Data & Metrics"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -1568,7 +1584,7 @@ PROJECTS = [
             },
             {
                 "id": "limits",
-                "title": T("해석 · 한계", "Interpretation & limits"),
+                "title": T("해석 · 한계", "Discussion & Limitations"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -1588,7 +1604,7 @@ PROJECTS = [
             },
             {
                 "id": "role",
-                "title": T("담당 역할", "My role"),
+                "title": T("담당 역할", "Role & Contributions"),
                 "blocks": [
                     {"p": T(
                         "팀 프로젝트에서 주제 기획에 참여했고, 대조 조건 구성과 객관식·서술형 평가 방식 등 <span class=\"highlight\">테스트·평가 설계</span>와 결과 분석 담당.",
@@ -1603,35 +1619,35 @@ PROJECTS = [
         "slug": "semen-quality-environment",
         "category": "research",
         "tags": ["research"],
-        "title": T("정자질 및 환경인자 관계 분석", "Semen Quality vs. Environmental Factors"),
+        "title": T("정자질 및 환경인자 관계 분석", "Associations Between Environmental Factors and Semen Quality"),
         "summary": T(
             "2018~2024 정액검사 데이터와 대기오염·기상 요인의 연관성을 회귀·트리 모델과 반복측정 모델로 비교 분석한 RAISE Lab 연구.",
-            "RAISE Lab research relating 2018–2024 semen test data to air pollution and weather, comparing regression, tree, and repeated-measures models.",
+            "RAISE Lab research analyzing associations between 2018–2024 semen analysis data and air pollution and weather factors, comparing regression, tree-based, and repeated-measures models.",
         ),
         "intro": T(
             "연세대학교 미래캠퍼스 RAISE Lab 학부연구생으로 참여한 연구. 정액검사 결과(정액량, 정자 수, 운동성 등)와 대기환경 인자 간의 연관성 분석.",
-            "Research done as an undergraduate researcher at RAISE Lab, Yonsei University Mirae Campus, relating semen test results (volume, count, motility, etc.) to environmental factors.",
+            "Research done as an undergraduate researcher at RAISE Lab, Yonsei University Mirae Campus, analyzing associations between semen analysis results (volume, count, motility, etc.) and environmental factors.",
         ),
         "stack": ["Python", "R", "XGBoost", "GPBoost", "Optuna", "SHAP", "GEE · GLMM · LMM"],
         "cover": "raise_xgboost_dashboard.png",
         "hero": "raise_xgboost_dashboard.png",
-        "period": T("2025.09 ~ 진행 중", "2025.09 – ongoing"),
-        "role": T("데이터셋 구축 · 모델링 · 분석", "Dataset building · modeling · analysis"),
+        "period": T("2025.09 ~ 진행 중", "2025.09 ~ Present"),
+        "role": T("데이터셋 구축 · 모델링 · 분석", "Dataset Construction · Modeling · Analysis"),
         "team": T("RAISE Lab 학부연구생", "RAISE Lab undergraduate researcher"),
         "sections": [
             {
                 "id": "question",
-                "title": T("배경 · 문제 정의", "Background & question"),
+                "title": T("배경 · 문제 정의", "Research Background & Objectives"),
                 "blocks": [
                     {"p": T(
                         "대기오염과 기상 요인이 남성 생식건강 지표와 관련이 있는지를 실제 검사 데이터로 확인하는 것이 목표. 같은 환자가 여러 번 검사를 받은 반복측정 데이터라, 관측치가 독립이 아니라는 점을 분석 설계의 핵심 조건으로 둠.",
-                        "The goal is to check with real test data whether air pollution and weather relate to male reproductive health markers. Many patients were tested more than once, so observations are not independent — a core constraint in the analysis design.",
+                        "The goal is to check with real test data whether air pollution and weather are associated with semen quality parameters. Many patients were tested more than once, so observations are not independent — a core constraint in the analysis design.",
                     )},
                 ],
             },
             {
                 "id": "data",
-                "title": T("데이터 · 실험 설계", "Data & design"),
+                "title": T("데이터 · 실험 설계", "Dataset & Study Design"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -1640,9 +1656,9 @@ PROJECTS = [
                             "특징: 환경인자 + 나이 + 계절 더미. COVID-19 기간 주효과와 환경인자×COVID 상호작용을 넣은 split 모델을 별도로 비교.",
                         ],
                         [
-                            "Built a dataset joining 2018–2024 semen tests with air pollution and weather — 2,672 tests from 1,287 patients.",
+                            "Constructed a dataset joining 2018–2024 semen analysis data with air pollution and weather data — 2,672 tests from 1,287 patients.",
                             "Six targets: volume, count, concentration (sm), motility, total sperm count (tsc), total motile count (tmsc). Skewed vol/count/tsc/tmsc were log1p-transformed.",
-                            "Features: environmental factors + age + season dummies. A separate split model adds a COVID-19 period effect and environment × COVID interactions.",
+                            "Features: environmental factors + age + seasonal dummy variables. A separate split model adds a COVID-19 period effect and environment × COVID interactions.",
                         ],
                     )},
                     {"figures": [fig("raise_env_corr.png", T("환경인자 간 상관관계", "Correlation among environmental factors"))]},
@@ -1656,14 +1672,14 @@ PROJECTS = [
                         [
                             "OLS, Ridge, Lasso, Decision Tree, Random Forest, XGBoost, GPBoost를 교차검증으로 비교하고 Optuna로 타깃별 하이퍼파라미터를 탐색.",
                             "SHAP으로 변수 중요도를 확인.",
-                            "반복측정 모델링: GEE, GLMM, LMM과 GPBoost, BiMM의 예측 성능 비교. 환자 ID 랜덤효과, 나이, 계절, COVID-19를 교란변수로 보정 (R, Python).",
+                            "반복측정 모델링: GEE, GLMM, LMM과 GPBoost, BiMM의 예측 성능 비교 (R, Python). 같은 환자의 반복 검사 간 상관은 환자 단위 랜덤효과로 반영하고, 나이·계절·COVID-19 기간은 교란변수로 보정.",
                             "GPBoost는 환자 ID를 그룹으로 하는 GroupKFold(3-fold)로 평가해, 같은 환자가 학습·검증에 동시에 들어가지 않도록 함.",
                         ],
                         [
                             "Compared OLS, Ridge, Lasso, Decision Tree, Random Forest, XGBoost, and GPBoost with cross-validation, tuning each target with Optuna.",
                             "Checked feature importance with SHAP.",
-                            "Repeated-measures modeling: compared GEE, GLMM, LMM, GPBoost, and BiMM, adjusting for patient-ID random effects, age, season, and COVID-19 (R, Python).",
-                            "GPBoost was evaluated with GroupKFold (3-fold) by patient ID so no patient appears in both training and validation.",
+                            "Repeated-measures modeling: compared the predictive performance of GEE, GLMM, LMM, GPBoost, and BiMM (R, Python). Patient-level random effects account for correlation between repeated tests from the same patient, while age, season, and the COVID-19 period are adjusted for as confounders.",
+                            "GPBoost was evaluated with patient-level cross-validation (GroupKFold, 3-fold) so no patient appears in both training and validation.",
                         ],
                     )},
                 ],
@@ -1676,7 +1692,7 @@ PROJECTS = [
                         "head": [T("모델", "Model"), T("교차검증", "CV"), T("평균 CV R²", "Mean CV R²"), T("최고 타깃 CV R²", "Best target CV R²")],
                         "rows": [
                             ["XGBoost", "5-fold KFold", "0.123", "0.141 ~ 0.148"],
-                            [T("GPBoost (환자 ID 랜덤효과)", "GPBoost (patient-ID random effect)"), "GroupKFold by ID", "0.042 ~ 0.047", "0.063 ~ 0.074"],
+                            [T("GPBoost (환자 ID 랜덤효과)", "GPBoost (patient-level random effects)"), "GroupKFold by ID", "0.042 ~ 0.047", "0.063 ~ 0.074"],
                         ],
                         "caption": T("Optuna 최적 파라미터 기준, 특징 구성(combined/split)·표준화 여부별 범위", "With Optuna-best parameters; ranges across feature sets (combined/split) and scaling"),
                     }},
@@ -1686,19 +1702,19 @@ PROJECTS = [
                             "환자 단위로 분할한 평가에서 R²가 더 낮게 나옴. 두 결과는 모델과 분할 방식이 함께 달라 직접 비교할 수는 없지만, 반복측정 구조를 무시한 평가는 성능을 높게 보이게 할 수 있다는 점을 확인하는 근거로 삼음.",
                         ],
                         [
-                            "Environment, age, and season explain only a small share of variation in semen markers (CV R² 0.04–0.15).",
-                            "Patient-wise evaluation gave lower R². Model and split both differ, so the numbers are not directly comparable, but it supports the point that ignoring repeated measures can make performance look better than it is.",
+                            "Environmental factors, age, and season explain only a small share of the variation in semen quality parameters (CV R² 0.04–0.15).",
+                            "Patient-level cross-validation gave lower R². Model and split both differ, so the numbers are not directly comparable, but it supports the point that ignoring repeated measures can make performance look better than it is.",
                         ],
                     )},
                     {"figures": [
                         fig("raise_xgboost_dashboard.png", T("XGBoost Optuna 대시보드", "XGBoost Optuna dashboard")),
-                        fig("raise_gpboost_dashboard.png", T("GPBoost Optuna 대시보드 (환자 ID 랜덤효과)", "GPBoost Optuna dashboard (patient-ID random effect)")),
+                        fig("raise_gpboost_dashboard.png", T("GPBoost Optuna 대시보드 (환자 ID 랜덤효과)", "GPBoost Optuna dashboard (patient-level random effects)")),
                     ]},
                 ],
             },
             {
                 "id": "limits",
-                "title": T("해석 · 한계", "Interpretation & limits"),
+                "title": T("해석 · 한계", "Discussion & Limitations"),
                 "blocks": [
                     {"ul": T(
                         [
@@ -1707,7 +1723,7 @@ PROJECTS = [
                             "연구 진행 중으로, 반복측정 모델 결과와 해석은 계속 보완 중.",
                         ],
                         [
-                            "An association analysis on observational data; it does not claim environmental factors cause changes in semen markers.",
+                            "An association analysis on observational data; it does not claim that environmental factors cause changes in semen quality parameters.",
                             "Regional air measurements stand in for personal exposure, which may differ.",
                             "The study is ongoing; repeated-measures results and interpretation are still being refined.",
                         ],
@@ -1721,20 +1737,20 @@ PROJECTS = [
         "slug": "gynecologic-disease-environment",
         "category": "research",
         "tags": ["research"],
-        "title": T("부인과질환 및 환경인자 관계 분석", "Gynecologic Disease vs. Environmental Factors"),
+        "title": T("부인과질환 및 환경인자 관계 분석", "Associations Between Environmental Factors and Gynecological Diseases"),
         "summary": T(
             "HIRA·NHIS 의료 통계로 자궁내막증·자궁근종·다낭성난소증후군과 대기환경 인자의 연관성을 음이항 회귀로 분석.",
             "Used HIRA/NHIS statistics and negative binomial regression to study links between endometriosis, fibroids, PCOS, and air quality.",
         ),
         "intro": T(
             "부인과질환 3종(자궁내막증, 자궁근종, 다낭성난소증후군)의 시도별 환자 수와 환경인자의 관계 분석. RAISE Lab 헬스케어 요청 과제로 진행.",
-            "Analyzed regional patient counts for three gynecologic diseases (endometriosis, uterine fibroids, PCOS) against environmental factors, as a RAISE Lab healthcare request.",
+            "Analyzed regional patient counts for three gynecological diseases (endometriosis, uterine fibroids, PCOS) against environmental factors, as a RAISE Lab healthcare request.",
         ),
         "stack": ["Python", "R", "Negative Binomial Regression", "Cluster-Robust SE", "HIRA · NHIS · KOSIS"],
         "cover": "raise_analysis_logic.png",
         "hero": "raise_analysis_logic.png",
         "period": "2026.04",
-        "role": T("데이터 전처리 · 모델링 · 결과 해석", "Preprocessing · modeling · interpretation"),
+        "role": T("데이터 전처리 · 모델링 · 결과 해석", "Preprocessing · Modeling · Interpretation"),
         "team": T("RAISE Lab 학부연구생", "RAISE Lab undergraduate researcher"),
         "sections": [
             {
@@ -1817,7 +1833,7 @@ PROJECTS = [
             },
             {
                 "id": "limits",
-                "title": T("해석 · 한계", "Interpretation & limits"),
+                "title": T("해석 · 한계", "Discussion & Limitations"),
                 "blocks": [
                     {"note": T(
                         "이 결과는 지역 단위 통계의 <strong>상관관계</strong>이며, 환경인자가 질환을 일으킨다는 인과관계를 뜻하지 않음.",
@@ -1841,6 +1857,13 @@ PROJECTS = [
         "links": [],
     },
 ]
+
+for _p in PROJECTS:
+    _p["period"] = period(_p["period"])
+    for _sec in _p["sections"]:
+        for _b in _sec["blocks"]:
+            if "sub" in _b and _b["sub"].get("meta"):
+                _b["sub"]["meta"] = period(_b["sub"]["meta"])
 
 PROJECTS_BY_SLUG = {p["slug"]: p for p in PROJECTS}
 

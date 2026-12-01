@@ -1,5 +1,5 @@
-# 프로필·경력 단일 원본 (메인 Experience 섹션). 내용은 기존 이력서 카드 문구 그대로, 영어는 직역.
-from .projects import T
+# 프로필·경력 단일 원본 (메인 Experience 섹션). 내용은 기존 이력서 카드 문구 그대로.
+from .projects import T, period
 
 PROFILE = {
     "name": T("이강현", "Kanghyun Lee"),
@@ -38,19 +38,19 @@ EXPERIENCE = [
                 "TOSEL 신규 SCM 시스템 및 Admin/ERP 기획, 프론트엔드/백엔드 개발",
             ],
             [
-                "Planning and backend development of an AI-based English learning content platform",
-                "TOSEL Lab main website: planning, DB design, backend development",
-                "TOSEL SSO single sign-on and S2S API design between microservices",
-                "Monthly Test score management: DB design, automated grading scripts, API development",
-                "DB design and APIs for the Self Study, Voca Quiz, and Placement Test contents",
-                "Planning and frontend/backend development of the new TOSEL SCM system and Admin/ERP",
+                "Participated in the planning and backend development of an AI-powered English learning platform.",
+                "Designed databases and developed backend services for the TOSEL Lab main website.",
+                "Developed single sign-on (SSO) functionality and server-to-server APIs for communication between microservices.",
+                "Designed databases, automated scoring scripts, and developed APIs for the Monthly Test service.",
+                "Designed databases and developed APIs for Self Study, Voca Quiz, and Placement Test modules.",
+                "Participated in the planning and full-stack development of the new TOSEL SCM and administrative ERP systems.",
             ],
         ),
         "projects": ["tosel-lab", "tosel-sso", "tosel-refactoring", "tosel-book-mall"],
     },
     {
         "kind": "work",
-        "org": T("주식회사 앤서시스템", "Answer System Co., Ltd."),
+        "org": T("주식회사 앤서시스템", "Anser System"),
         "period": "2023.05 ~ 2023.09",
         "items": T(
             [
@@ -60,30 +60,30 @@ EXPERIENCE = [
                 "Windows, Linux, CentOS 환경의 백신 관련 장애 대응 및 복구",
             ],
             [
-                "Maintenance and technical support for antivirus software",
-                "Antivirus updates and program tuning for each public-sector customer environment",
-                "Network and server incident response on internal, closed, and external networks",
-                "Antivirus-related incident response and recovery on Windows, Linux, and CentOS",
+                "Maintained endpoint security software and provided technical support.",
+                "Managed antivirus updates and optimized software configurations for public-sector clients.",
+                "Responded to network and server incidents across internal, isolated, and external networks.",
+                "Troubleshot and resolved antivirus-related issues in Windows and Linux (CentOS) environments.",
             ],
         ),
         "projects": [],
     },
     {
         "kind": "work",
-        "org": T("넥셀시스템 주식회사 (외주)", "Nexel System Co., Ltd. (Contract Development)"),
+        "org": T("넥셀시스템 주식회사 (외주)", "Nexell System"),
         "period": "2025.02 ~ 2025.06",
         "items": T(
             [
                 "기존 웹사이트 전체 레이아웃 재정비 및 신규 페이지 구축",
                 "디자인 요소 및 인터랙션 개선을 통한 UI/UX 고도화",
-                "노후 DB 분석 및 Front-end 기반 정적 데이터 처리 구조 재설계",
+                "노후 DB 분석 및 프론트엔드 기반 정적 데이터 처리 구조 재설계",
                 "PHP 기반 레거시 서버 코드 리팩토링 및 응답 속도 개선",
             ],
             [
-                "Reorganized the whole layout of the existing website and built new pages",
-                "Improved the UI/UX through design elements and interactions",
-                "Analyzed the aging DB and redesigned static data handling on the front end",
-                "Refactored legacy PHP server code and improved response time",
+                "Redesigned the existing corporate website and developed new pages.",
+                "Enhanced the user experience by refining UI components and interactions.",
+                "Analyzed the legacy database and redesigned the architecture for client-side static data processing.",
+                "Refactored the legacy PHP backend and improved response times.",
             ],
         ),
         "projects": ["nexell-renewal"],
@@ -102,46 +102,48 @@ EXPERIENCE = [
                 "부인과질환–환경인자 연관성 분석: HIRA 건강보험 데이터 전처리, Negative Binomial Regression 발생률 모델링",
             ],
             [
-                "Statistical analysis and machine learning research on medical and environmental data",
-                "Male reproductive health and environmental factors: analyzed 2018–2024 semen test data against air pollution and weather, and built the dataset",
-                "Compared OLS, Ridge, Lasso, Random Forest, XGBoost, and GPBoost; Optuna hyperparameter tuning; SHAP feature importance",
-                "Repeated-measures medical data: compared GEE, GLMM, LMM with GPBoost and BiMM, with confounder adjustment (R, Python)",
-                "Gynecologic disease and environmental factors: preprocessed HIRA health insurance data and modeled incidence with Negative Binomial Regression",
+                "Conducted statistical analysis and machine learning research using medical and environmental data.",
+                "Analyzed associations between 2018–2024 semen analysis data and air pollution and weather factors, and constructed the dataset.",
+                "Compared OLS, Ridge, Lasso, Random Forest, XGBoost, and GPBoost models, tuned hyperparameters with Optuna, and analyzed feature importance with SHAP.",
+                "Modeled repeated-measures medical data, comparing the predictive performance of GEE, GLMM, LMM, GPBoost, and BiMM with adjustment for confounders (R, Python).",
+                "Analyzed associations between gynecological diseases and environmental factors: preprocessed HIRA health insurance data and modeled incidence with negative binomial regression.",
             ],
         ),
         "projects": ["semen-quality-environment", "gynecologic-disease-environment"],
     },
 ]
 # 최신 경력이 위로 (period 앞 'YYYY.MM'으로 정렬, 실무·연구는 템플릿에서 따로 묶음)
-EXPERIENCE.sort(key=lambda e: (e["period"]["ko"] if isinstance(e["period"], dict) else e["period"])[:7], reverse=True)
+for _e in EXPERIENCE:
+    _e["period"] = period(_e["period"])
+EXPERIENCE.sort(key=lambda e: e["period"]["ko"][:7], reverse=True)
 
 # 메인 Featured: 서로 다른 경험을 보여주는 대표 프로젝트 4개 (첫 카드는 크게, kind는 UI 라벨)
 FEATURED = [
-    {"slug": "tosel-lab", "kind": T("상용 서비스 개발 · 운영", "Commercial service · operations")},
-    {"slug": "alignfit", "kind": T("모바일 앱 · AI 서비스", "Mobile app · AI service")},
-    {"slug": "llm-routing", "kind": T("AI · LLM 엔지니어링", "AI · LLM engineering")},
-    {"slug": "homelab", "kind": T("인프라 · 배포 자동화", "Infrastructure · deployment automation")},
+    {"slug": "tosel-lab", "kind": T("상용 서비스 개발 · 운영", "Commercial Software Development & Operations")},
+    {"slug": "alignfit", "kind": T("모바일 앱 · AI 서비스", "Mobile App & AI Service")},
+    {"slug": "llm-routing", "kind": T("AI · LLM 엔지니어링", "AI & LLM Engineering")},
+    {"slug": "homelab", "kind": T("인프라 · 배포 자동화", "Infrastructure & Deployment Automation")},
 ]
 
 # Hero 배포 파이프라인: 이 사이트의 실제 배포 과정 (.github/workflows, k3s/portfolio.yaml, 홈랩 문서 기준)
 PIPELINE = [
-    {"name": "git push", "summary": T("main 브랜치에 Push", "Push to main"),
+    {"name": "git push", "summary": T("main 브랜치에 Push", "Push to Main"),
      "code": "git push origin main",
      "note": T("k3s/ 경로만 바뀐 커밋은 빌드 제외 (paths-ignore)",
                "Commits touching only k3s/ skip the build (paths-ignore)")},
-    {"name": "GitHub Actions", "summary": T("Docker 이미지 빌드", "Build the Docker image"),
+    {"name": "GitHub Actions", "summary": T("Docker 이미지 빌드", "Build Docker Image"),
      "code": "docker/build-push-action@v6",
      "note": T("커밋 SHA · latest 두 태그로 이미지 빌드",
                "Image build tagged with the commit SHA and latest")},
-    {"name": "GHCR", "summary": T("이미지 저장 · 태그 갱신", "Store image · bump tag"),
+    {"name": "GHCR", "summary": T("이미지 저장 · 태그 갱신", "Push Container Image & Update Tag"),
      "code": "ghcr.io/lkh599810/lkh-portfolio:<sha>",
      "note": T("봇이 k3s/portfolio.yaml 이미지 태그를 새 SHA로 갱신 후 커밋 ([skip ci])",
                "Bot bumps the image tag in k3s/portfolio.yaml to the new SHA and commits ([skip ci])")},
-    {"name": "Argo CD", "summary": T("Git → 클러스터 동기화", "Sync Git to the cluster"),
+    {"name": "Argo CD", "summary": T("Git → 클러스터 동기화", "Synchronize Cluster State with Git"),
      "code": "k3s/portfolio.yaml",
      "note": T("Git의 매니페스트 기준으로 클러스터 상태 동기화",
                "Cluster state synced to the manifest in Git")},
-    {"name": "k3s", "summary": T("Pod 교체 · 서비스 반영", "Roll out the Pod"),
+    {"name": "k3s", "summary": T("Pod 교체 · 서비스 반영", "Roll Out the Updated Deployment"),
      "code": "Service portfolio :80 → Pod :5001",
      "note": T("Caddy → Traefik Gateway(HTTPRoute) → introduce.leekanghyun.co.kr",
                "Caddy → Traefik Gateway (HTTPRoute) → introduce.leekanghyun.co.kr")},
